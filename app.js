@@ -11,13 +11,18 @@ const money=n=>'TZS '+Number(n||0).toLocaleString('en-US');
 const link=(path,text,cls='')=>`<a class="${cls}" href="#${path}">${text}</a>`;
 const btn=(act,text,cls='btn primary',extra='')=>`<button type="button" class="${cls}" data-action="${act}" ${extra}>${text}</button>`;
 const fact=(label,value)=>`<div class="fact"><small>${label}</small><strong>${value}</strong></div>`;
+const portfolioTourRequested=new URLSearchParams(location.search).get('portfolioTour')==='1';
+const reduceMotion=typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let portfolioTourActive=portfolioTourRequested&&!reduceMotion,portfolioTourTimer=null,portfolioTourIndex=0;
 let ui={dialog:'',notice:'',toast:'',heroIndex:0,mobileMenu:false,postType:'update'};
 const pages={
  '/':'Home', '/race-info':'Race information','/course-map':'Course map','/stories':'Stories','/archive':'Event edition','/privacy':'Privacy',
  '/register':'Try registration','/dashboard':'Dashboard','/ticket':'My ticket','/training':'Training','/feed':'The Run-Up','/fundraise':'Fundraise','/profile':'My profile','/results':'Results','/results/leaderboards':'Leaderboards','/results/photos':'Photos','/results/memories':'Memories','/teams':'Teams','/challenges':'Challenges'
 };
 function getRoute(){return D.route(decodeURIComponent((location.hash||'#/').slice(1).split('?')[0]||'/'));}
-function banner(){return `<div class="demo-bar"><div class="container demo-inner"><div><span class="demo-dot"></span><strong>INTERACTIVE PORTFOLIO PREVIEW</strong><span class="demo-bar-hide"> · Original pre-AugmentFX design · Synthetic local data</span></div><div class="demo-tools">${btn('reset-demo',ic('reset',13)+' Reset demo','demo-tool')}<a href="https://github.com/smart01-bot/FRONTEND-TOURE-DE-ROTARY/tree/a2e569ffc252388f07f0c0ddd2d8927606c3e64b" target="_blank" rel="noopener noreferrer" class="demo-source">Source ${ic('external',12)}</a></div></div></div>`;}
+function previewTourButton(){return portfolioTourActive?btn('pause-auto-tour','AUTO TOUR · TAKE CONTROL','demo-tool','data-pause-preview-tour'):'';}
+function stopPreviewTour(){if(!portfolioTourActive)return;portfolioTourActive=false;window.clearInterval(portfolioTourTimer);document.querySelector('[data-pause-preview-tour]')?.remove();}
+function banner(){return `<div class="demo-bar"><div class="container demo-inner"><div><span class="demo-dot"></span><strong>INTERACTIVE PORTFOLIO PREVIEW</strong><span class="demo-bar-hide"> · Original pre-AugmentFX design · Synthetic local data</span></div><div class="demo-tools">${previewTourButton()}${btn('reset-demo',ic('reset',13)+' Reset demo','demo-tool')}<a href="https://github.com/smart01-bot/FRONTEND-TOURE-DE-ROTARY/tree/a2e569ffc252388f07f0c0ddd2d8927606c3e64b" target="_blank" rel="noopener noreferrer" class="demo-source">Source ${ic('external',12)}</a></div></div></div>`;}
 function publicNav(route){return `<nav class="public-nav" aria-label="Public navigation"><div class="container nav-inner">${link('/','Tour <em>de</em> Dar','wordmark')}<div class="nav-menu ${ui.mobileMenu?'open':''}">${link('/race-info','Race information',route==='/race-info'?'active':'')}${link('/course-map','Course map',route==='/course-map'?'active':'')}${link('/stories','Stories',route==='/stories'?'active':'')}${link('/archive','Edition',route==='/archive'?'active':'')}${link('/dashboard','Explore participant portal','nav-portal')}</div><div class="nav-actions">${link('/dashboard','My portal '+ic('arrow',14),'nav-pill')}${btn('toggle-menu','☰','menu-toggle','aria-label="Toggle menu" aria-expanded="'+ui.mobileMenu+'"')}</div></div></nav>`;}
 function footer(){return `<footer class="public-footer"><div class="container foot-inner"><div><h3>Tour de Dar<span>.</span></h3><p>Dar es Salaam, Tanzania</p><p>Organised by Rotaract 4 Compassion</p></div><div><span>SWIM / BIKE / RUN</span><p>Supporting Ocean Road Cancer Institute</p>${link('/privacy','Privacy & data rights','foot-link')}</div></div><div class="container foot-bottom">Portfolio demonstration only. Not an official event registration or operational website.</div></footer>`;}
 function publicShell(route,content){return `${publicNav(route)}<main id="main-content" tabindex="-1">${content}</main>${footer()}`;}
@@ -54,7 +59,9 @@ root.innerHTML=banner()+body+modal()+toast();document.title=(pages[route]||'Tour
 function go(path){ui.mobileMenu=false;if(getRoute()===path){render();window.scrollTo(0,0)}else location.hash='#'+path;}
 function show(msg){ui.toast=msg;render();}
 window.addEventListener('hashchange',()=>{ui.toast='';ui.mobileMenu=false;render();window.scrollTo({top:0,behavior:'instant'});});
-document.addEventListener('click',e=>{const el=e.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,v=el.dataset.value,s=D.get();switch(action){
+document.addEventListener('pointerdown',e=>{if(portfolioTourActive&&!e.target.closest('[data-pause-preview-tour]'))stopPreviewTour();},true);
+document.addEventListener('keydown',e=>{if(portfolioTourActive&&!e.target.closest('[data-pause-preview-tour]'))stopPreviewTour();},true);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,v=el.dataset.value,s=D.get();if(action==='pause-auto-tour'){stopPreviewTour();return;}switch(action){
 case 'skip-content':{const target=document.getElementById('main-content');target?.focus?.();target?.scrollIntoView?.();break;}
 case 'toggle-menu':ui.mobileMenu=!ui.mobileMenu;render();break;
 case 'reset-demo':ui.dialog='reset';render();break;
@@ -82,4 +89,8 @@ else if(f.id==='register-details'){const draft={...s.registrationDraft,fullName:
 // Image cycling mirrors the original pre-AugmentFX four-photo landing carousel.
 setInterval(()=>{if(getRoute()==='/'){ui.heroIndex=(ui.heroIndex+1)%4;const frames=document.querySelectorAll('.hero-photo');frames.forEach((p,i)=>p.classList.toggle('on',i===ui.heroIndex));}},6000);
 render();
+if(portfolioTourActive){
+  const tourRoutes=['/race-info','/course-map','/stories','/archive','/dashboard','/training','/fundraise','/'];
+  portfolioTourTimer=window.setInterval(()=>{if(!portfolioTourActive)return;go(tourRoutes[portfolioTourIndex++%tourRoutes.length]);},7600);
+}
 })();

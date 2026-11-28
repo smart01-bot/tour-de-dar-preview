@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.join(__dirname,'..');
+const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+assert.match(app,/portfolioTour/);
+assert.match(app,/prefers-reduced-motion/);
+assert.match(app,/pointerdown/);
+assert.match(app,/data-pause-preview-tour/);
+for(const route of ["'/race-info'","'/course-map'","'/stories'","'/archive'","'/dashboard'","'/training'"]) assert.ok(app.includes(route));
+assert.match(css,/portfolioTourPulse/);
+console.log('Tour de Dar portfolio auto-tour checks passed.');

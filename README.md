@@ -40,3 +40,7 @@ Open `index.html` in a browser, or use a static server such as `python -m http.s
 ## Portfolio link
 
 After verifying that Pages is live, update the Tour de Rotary / Tour de Dar project call-to-action in `smart01-bot/smart01-bot.github.io` to the URL above.
+
+## Portfolio walkthrough mode
+
+When embedded with `?portfolioTour=1`, the preview automatically visits Race information, Course map, Stories, Event archive, and selected participant portal pages. The original home hero image rotation continues while Home is visible. Visitors can stop the tour with the **Auto tour · Take over** control or by clicking, tapping, or using the keyboard anywhere in the demo. Reduced-motion preferences disable autoplay. No real registration or transaction is performed.
